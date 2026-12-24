@@ -4,7 +4,7 @@
 //! Compiler"):
 //!
 //! ```text
-//! Z[X]  --\phi_q-->  F_q[X]  --MLE eval-->  F_q[X]  --\psi_a-->  F_q
+//! Z\[X\]  --\phi_q-->  F_q\[X\]  --MLE eval-->  F_q\[X\]  --\psi_a-->  F_q
 //!         Step 1               Step 2                  Step 3
 //! ```
 //!
@@ -87,7 +87,7 @@ use zip_plus::{
 /// # Lifted-eval families
 ///
 /// Witness lifted evals are sent **per family**: for each of the $n + 2$
-/// families (Q[X] / $q_0$, the declared $q_1, \dots, q_n$, and the
+/// families (Q\[X\] / $q_0$, the declared $q_1, \dots, q_n$, and the
 /// PCS-only $q''$), the prover sends a vector of `DynamicPolynomial<F>`
 /// carrying the per-family coefficient lift of each witness column. The
 /// verifier reads each family's lifts under that family's field cfg, no
@@ -98,7 +98,7 @@ pub struct Proof<F> {
     pub commitments: (ZipPlusCommitment, ZipPlusCommitment, ZipPlusCommitment),
     /// Serialized PCS proof data (Zip+ proving transcripts).
     pub zip: Vec<u8>,
-    /// Randomized ideal check proof (Q[X] family).
+    /// Randomized ideal check proof (Q\[X\] family).
     pub ideal_check: IdealCheckProof<F>,
     /// Combined polynomial resolver proof (up_evals + down_evals).
     pub cpr_proof: CombinedPolyResolverProof<F>,
@@ -112,12 +112,12 @@ pub struct Proof<F> {
     ///
     /// Indexing follows the standard family convention used throughout
     /// the protocol:
-    /// * `witness_lifted_evals[0]` — Q[X] family under $q_0$, $\bar
+    /// * `witness_lifted_evals[0]` — Q\[X\] family under $q_0$, $\bar
     ///   u_j^{(0)}(X) = \sum_b \mathrm{eq}(b, r_0^{(0)}) \cdot u_j(b) \in
-    ///   F_{q_0}[X]$.
+    ///   F_{q_0}\[X\]$.
     /// * `witness_lifted_evals[i]` for $i \in 1..=n$ — the $i$-th declared
     ///   prime family from [`zinc_uair::UairSignature::primes`], lifted into
-    ///   $F_{q_i}[X]$ at $r_0$ projected mod $q_i$.
+    ///   $F_{q_i}\[X\]$ at $r_0$ projected mod $q_i$.
     ///
     /// Length is `n + 1` where `n = primes().len()`. Each inner Vec
     /// orders columns as `[wit_bin..., wit_arb..., wit_int...]`.
@@ -136,21 +136,21 @@ pub struct Proof<F> {
     /// Affine-virtual booleanity argument proof. `None` when the UAIR has no
     /// affine virtual specs.
     pub affine_booleanity_proof: Option<BooleanityProof<F>>,
-    /// Per-prime $F_{q_i}[X]$ ideal-check proofs, one per declared
+    /// Per-prime $F_{q_i}\[X\]$ ideal-check proofs, one per declared
     /// prime in [`zinc_uair::UairSignature::primes`], in the same order.
-    /// Empty for UAIRs with $Q[X]$-only constraints.
+    /// Empty for UAIRs with $Q\[X\]$-only constraints.
     pub ideal_checks_fq: Vec<IdealCheckProof<F>>,
     /// Per-prime CPR proofs, one per declared prime, produced by the
-    /// lockstep sumcheck in step 5. Empty for UAIRs with $Q[X]$ only
+    /// lockstep sumcheck in step 5. Empty for UAIRs with $Q\[X\]$ only
     /// constraints.
     pub cpr_proofs_fq: Vec<CombinedPolyResolverProof<F>>,
     /// Per-prime multi-degree sumcheck proofs, one per declared prime,
     /// produced by the lockstep sumcheck driver in step 5.
-    /// Empty for UAIRs with $Q[X]$ only constraints.
+    /// Empty for UAIRs with $Q\[X\]$ only constraints.
     pub combined_sumchecks_fq: Vec<MultiDegreeSumcheckProof<F>>,
     /// Per-prime multipoint-eval proofs, one per declared prime, produced
     /// by the lockstep multipoint-eval in step 6.
-    /// Empty for UAIRs with $Q[X]$ only constraints.
+    /// Empty for UAIRs with $Q\[X\]$ only constraints.
     pub multipoint_evals_fq: Vec<MultipointEvalProof<F>>,
     /// Witness-only lifted MLE evaluations under the **PCS-only prime
     /// $q''$**, sampled fresh at step 7 start. Length equals the number of
@@ -162,8 +162,8 @@ pub struct Proof<F> {
     /// distinct role (PCS-only; no MP-eval / constraint check happens
     /// under $q''$).
     ///
-    /// If no $F_q[X]$ constraints are present, this will be `None` to indicate
-    /// $q'' := q_0$ and this is identical to `witness_lifted_evals`.
+    /// If no $F_q\[X\]$ constraints are present, this will be `None` to
+    /// indicate $q'' := q_0$ and this is identical to `witness_lifted_evals`.
     pub witness_lifted_evals_pp: Option<Vec<DynamicPolynomial<F>>>,
 }
 
@@ -900,13 +900,13 @@ where
 }
 
 /// Build the list of per-family field configs in family order:
-/// `prime_cfgs[0]` is the $Q[X]$ family's sampled prime $q_0$,
+/// `prime_cfgs[0]` is the $Q\[X\]$ family's sampled prime $q_0$,
 /// `prime_cfgs[1..=n]` are the declared $q_1, ..., q_n$ in
 /// [`zinc_uair::UairSignature::primes`] order.
 ///
 /// The family indexing convention follows the paper's
-/// `prot:zincplus-ucs-pior`: family 0 = $Q[X]$,
-/// families $i \ge 1$ = $F_{q_i}[X]$.
+/// `prot:zincplus-ucs-pior`: family 0 = $Q\[X\]$,
+/// families $i \ge 1$ = $F_{q_i}\[X\]$.
 ///
 /// Primality is the UAIR author's responsibility (the UAIR is part of the
 /// pre-agreed relation index); no runtime check needed here.
@@ -1167,8 +1167,8 @@ mod tests {
         };
     }
 
-    /// Older test UAIRs declare no primes, so the F_q[X] ideal projection
-    /// is never invoked at runtime. UAIRs that exercise the F_q[X] family
+    /// Older test UAIRs declare no primes, so the F_q\[X\] ideal projection
+    /// is never invoked at runtime. UAIRs that exercise the F_q\[X\] family
     /// must pass a concrete projection closure.
     macro_rules! default_project_fq_ideal {
         () => {
@@ -1333,10 +1333,10 @@ mod tests {
     }
 
     /// End-to-end test: [`TestUairFqLargePrime`] -- exercises the per-prime
-    /// $F_{q_i}[X]$ ideal-check family with **two** large primes
+    /// $F_{q_i}\[X\]$ ideal-check family with **two** large primes
     /// (`TEST_UAIR_FQ_LARGE_PRIME_0`, `TEST_UAIR_FQ_LARGE_PRIME_1`).
     ///
-    /// UAIR has zero $Q[X]$ constraints and one $F_{q_i}[X]$
+    /// UAIR has zero $Q\[X\]$ constraints and one $F_{q_i}\[X\]$
     /// constraint per prime, both of the form $\phi_{q_i}(a) \in (X - 0)$.
     #[test]
     fn test_e2e_fq_large_prime() {
@@ -1359,7 +1359,7 @@ mod tests {
     }
 
     /// End-to-end test: [`TestUairBitOpsFqFamily`] -- exercises bit-op virtual
-    /// columns through both the Q[X] and F_q[X] constraint families.
+    /// columns through both the Q\[X\] and F_q\[X\] constraint families.
     #[test]
     fn test_e2e_bit_ops_with_fq_family() {
         let num_vars = 8;
@@ -1705,8 +1705,8 @@ mod tests {
     /// Regression for source-lift tampering on a bit-op UAIR in a
     /// declared-prime family.
     ///
-    /// [`TestUairBitOpsFqFamily`] constrains `ShR(w, 3)` through both Q[X]
-    /// and F_q[X]. Perturbing the F_q-family lifted eval of source column `w`
+    /// [`TestUairBitOpsFqFamily`] constrains `ShR(w, 3)` through both Q\[X\]
+    /// and F_q\[X\]. Perturbing the F_q-family lifted eval of source column `w`
     /// changes the committed-source opening and the verifier-derived bit-op
     /// opening, so this is an end-to-end regression rather than an isolated
     /// bit-op binding test.

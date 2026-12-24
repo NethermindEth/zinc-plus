@@ -1,3 +1,6 @@
+//! Common utilities for the Zinc+ proof system: field helpers, inner products,
+//! parallel iterators, and arithmetic building blocks.
+
 pub mod field;
 pub mod from_ref;
 pub mod inner_product;

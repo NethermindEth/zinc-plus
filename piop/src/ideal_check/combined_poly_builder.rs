@@ -17,17 +17,17 @@ use zinc_uair::{
 use zinc_utils::{add, cfg_into_iter, cfg_iter, from_ref::FromRef};
 
 /// Evaluate combined polynomial MLEs at `evaluation_point` for a selected
-/// subset of constraints ($Q[X]$ or $F_{q_i}[X]$).
+/// subset of constraints ($Q\[X\]$ or $F_{q_i}\[X\]$).
 ///
 /// Runs `constrain_general` row-by-row to produce all constraint values (since
 /// it is monolithic), then selects only the entries at `constraint_indices`,
 /// builds their coefficient MLEs, and evaluates them via the eq table.
 ///
-/// For $F_{q_i}[X]$ constraints, `trace_matrix` and `projected_scalars` must
+/// For $F_{q_i}\[X\]$ constraints, `trace_matrix` and `projected_scalars` must
 /// already be projected mod $q_i$.
 ///
-/// `family_idx` selects the constraint family: `0` for $Q[X]$, `i >= 1`
-/// for $F_{q_{i-1}}[X]$.
+/// `family_idx` selects the constraint family: `0` for $Q\[X\]$, `i >= 1`
+/// for $F_{q_{i-1}}\[X\]$.
 ///
 /// Returns one `DynamicPolynomialF<F>` per requested constraint, in the
 /// same order as `constraint_indices`.
@@ -230,11 +230,11 @@ where
 ///
 /// `trace_matrix` is column-indexed: `trace_matrix[col]` is an MLE.
 ///
-/// For $F_{q_i}[X]$ constraints, `trace_matrix` and `projected_scalars` must
+/// For $F_{q_i}\[X\]$ constraints, `trace_matrix` and `projected_scalars` must
 /// already be projected mod $q_i$.
 ///
-/// `family_idx` selects the constraint family: `0` for $Q[X]$, `i >= 1`
-/// for $F_{q_{i-1}}[X]$.
+/// `family_idx` selects the constraint family: `0` for $Q\[X\]$, `i >= 1`
+/// for $F_{q_{i-1}}\[X\]$.
 ///
 /// Does `(num_columns + num_shifted_columns) * max_num_coeffs` evaluations of
 /// MLEs.
@@ -393,8 +393,8 @@ fn push_shifted_down_entry<E: Clone>(
 
 /// Row-builder that accumulates only the specific family of constraints,
 /// selected by `family_idx`:
-/// - `family_idx == 0` -> $Q[X]$ constraints
-/// - `family_idx == i (i >= 1)` -> $F_{q_{i-1}}[X]$ constraints (i.e.
+/// - `family_idx == 0` -> $Q\[X\]$ constraints
+/// - `family_idx == i (i >= 1)` -> $F_{q_{i-1}}\[X\]$ constraints (i.e.
 ///   UAIR-level `prime_idx = i - 1`).
 pub struct CombinedPolyRowBuilder<E> {
     family_idx: usize,

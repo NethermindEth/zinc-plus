@@ -1,3 +1,5 @@
+//! Fiat–Shamir transcript built on BLAKE3 for the Zinc+ proof system.
+
 pub mod traits;
 
 use crate::traits::{ConstTranscribable, GenTranscribable, Transcript};

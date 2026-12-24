@@ -24,8 +24,8 @@ use zinc_utils::add;
 pub struct ConstraintFolder<'a, C: SemiringConfig> {
     /// Family index selecting which family of constraints to fold.
     ///
-    /// - `0` -> $Q[X]$ constraints (from `assert_in_ideal` / assert_zero`).
-    /// - `i >= 1` -> $F_{q_{i-1}}[X]$ (from `assert_in_fq_ideal`).
+    /// - `0` -> $Q\[X\]$ constraints (from `assert_in_ideal` / `assert_zero`).
+    /// - `i >= 1` -> $F_{q_{i-1}}\[X\]$ (from `assert_in_fq_ideal`).
     ///
     /// All unrelated constraints are skipped.
     family_idx: usize,
@@ -41,7 +41,7 @@ pub struct ConstraintFolder<'a, C: SemiringConfig> {
 }
 
 impl<'a, C: SemiringConfig> ConstraintFolder<'a, C> {
-    /// Build a folder for a given `family_idx` (`0` = Q[X], `i >= 1` =
+    /// Build a folder for a given `family_idx` (`0` = Q\[X\], `i >= 1` =
     /// declared prime `i - 1`).
     pub fn new(family_idx: usize, challenge_powers: &'a [C::Element], cfg: &'a C) -> Self {
         Self {

@@ -43,8 +43,8 @@ use zinc_utils::{
 
 /// Combined polynomial resolver.
 ///
-/// Builds one sumcheck group over either the Q[X]-projected trace and the
-/// $Q[X]$ family of constraints, or the $F_{q_i}[X]$ family
+/// Builds one sumcheck group over either the Q\[X\]-projected trace and the
+/// $Q\[X\]$ family of constraints, or the $F_{q_i}\[X\]$ family
 /// (for a specific $q_i$ prime). The `MultiDegreeSumcheck` at the protocol
 /// layer batches them all together.
 ///
@@ -55,7 +55,7 @@ use zinc_utils::{
 /// (folding $\alpha$, projecting $\psi$) are already in place; what remains is
 /// fusing the per-family combination functions and writing down the
 /// corresponding soundness lemma. The trade-off is loss of per-family
-/// arithmetic locality — each $F_{q_i}[X]$ family currently does its
+/// arithmetic locality — each $F_{q_i}\[X\]$ family currently does its
 /// sumcheck work in its native (cheap) field, which a merged comb_fn would have
 /// to give up or dispatch internally. Worth revisiting only if proof size /
 /// verifier simplicity outweighs prover cost.
@@ -73,13 +73,15 @@ where
     /// polynomial identity:
     ///
     /// $$
-    /// \sum_{b \in H} (f_0(b, x_0[b],...,x_n[b], x_0ˆdown[b],...,x_nˆdown[b])
+    /// \sum_{b \in H} (f_0(b, x_0\[b\],...,x_n\[b\],
+    ///                     x_0ˆdown\[b\],...,x_nˆdown\[b\])
     ///                 + \alpha f_1(...) + ... + \alpha^k f_k(...)) = v_0 +
     ///                   \alpha * v_1 + ... + \alphaˆk * v_k,
     /// $$
-    /// where $f_i(b, x_0[b],...,x_n[b], x_0ˆdown[b],...,x_nˆdown[b])
+    /// where $f_i(b, x_0\[b\],...,x_n\[b\], x_0ˆdown\[b\],...,x_nˆdown\[b\])
     ///         = eq(r, b) * (1 - eq(r, 1,...1))
-    ///             * g_i(x_0[b],...,x_n[b], x_0ˆdown[b],...,x_nˆdown[b])$
+    ///             * g_i(x_0\[b\],...,x_n\[b\],
+    ///               x_0ˆdown\[b\],...,x_nˆdown\[b\])$
     /// and `g_i` is a constraint polynomial given by the UAIR `U`.
     /// `v_0,...,v_k` are the claimed evaluations of the combined polynomials.
     ///
@@ -93,8 +95,8 @@ where
     ///   `bit_op_specs().len()`.
     /// - `evaluation_point`: The evaluation point for the claims.
     /// - `projected_scalars`: The UAIR scalars projected to `F`.
-    /// - `family_idx`: which constraint family to fold. `0` -> $Q[X]$; `i >= 1`
-    ///   -> $F_{q_{i-1}}[X]$.
+    /// - `family_idx`: which constraint family to fold. `0` -> $Q\[X\]$; `i >=
+    ///   1` -> $F_{q_{i-1}}\[X\]$.
     /// - `num_constraints`: The number of constraint polynomials in the UAIR
     ///   `U`.
     /// - `num_vars`: The number of variables of the trace MLEs.
@@ -263,8 +265,8 @@ where
     /// - `transcript`: FS-transcript (absorbs `up_evals` and `down_evals`).
     /// - `sumcheck_prover_state`: The CPR group's `ProverState` from
     ///   `MultiDegreeSumcheck::prove_as_subprotocol` (states\[0\]).
-    /// - `ancillary`: Produced by [`prepare_sumcheck_group`]; carries column
-    ///   counts and `num_vars` needed to split the flat eval vector.
+    /// - `ancillary`: Produced by [`Self::prepare_sumcheck_group`]; carries
+    ///   column counts and `num_vars` needed to split the flat eval vector.
     /// - `field_cfg`: Field configuration.
     #[allow(clippy::arithmetic_side_effects, clippy::type_complexity)]
     pub fn finalize_prover<U>(
@@ -345,9 +347,10 @@ where
 
     /// Pre-sumcheck half of the CPR verifier.
     ///
-    /// Must run before [`MultiDegreeSumcheck::verify_as_subprotocol`].
-    /// Pure check: takes the pre-sampled $\psi$ projecting element and the
-    /// pre-sampled batching challenge $\alpha$; does not touch the transcript.
+    /// Must run before
+    /// [`MultiDegreeSumcheck::verify_as_subprotocol`][mds-verify]. Pure check:
+    /// takes the pre-sampled $\psi$ projecting element and the pre-sampled
+    /// batching challenge $\alpha$; does not touch the transcript.
     ///
     /// # Parameters
     /// - `proof`: The CPR proof (`up_evals`, `down_evals`).
@@ -361,6 +364,8 @@ where
     /// - `folding_challenge`: pre-sampled batching challenge $\alpha$ used to
     ///   batch the constraint claims.
     /// - `field_cfg`: Field configuration.
+    ///
+    /// [mds-verify]: crate::sumcheck::multi_degree::MultiDegreeSumcheck::verify_as_subprotocol
     #[allow(clippy::too_many_arguments)]
     pub fn prepare_verifier<U>(
         proof: &CprProof<C::Element>,
@@ -437,8 +442,8 @@ where
 
     /// Post-sumcheck half of the CPR verifier.
     ///
-    /// Runs after [`MultiDegreeSumcheck::verify_as_subprotocol`] produces the
-    /// shared evaluation point.
+    /// Runs after [`MultiDegreeSumcheck::verify_as_subprotocol`][mds-verify]
+    /// produces the shared evaluation point.
     ///
     /// # Parameters
     /// - `transcript`: FS-transcript (absorbs `up_evals` and `down_evals`).
@@ -447,12 +452,14 @@ where
     ///   sumcheck.
     /// - `expected_evaluation`: `md_subclaims.expected_evaluations()[0]` — the
     ///   expected value of the CPR combination function at `r*`.
-    /// - `ancillary`: Produced by [`prepare_verifier`]; carries folding
+    /// - `ancillary`: Produced by [`Self::prepare_verifier`]; carries folding
     ///   challenge powers, ideal-check evaluation point, and `num_vars`.
     /// - `projected_scalars`: UAIR scalars projected to `F`.
-    /// - `family_idx`: which constraint family. `0` -> $Q[X]$; `i >= 1` ->
-    ///   $F_{q_{i-1}}[X]$.
+    /// - `family_idx`: which constraint family. `0` -> $Q\[X\]$; `i >= 1` ->
+    ///   $F_{q_{i-1}}\[X\]$.
     /// - `field_cfg`: Field configuration.
+    ///
+    /// [mds-verify]: crate::sumcheck::multi_degree::MultiDegreeSumcheck::verify_as_subprotocol
     #[allow(clippy::too_many_arguments)]
     pub fn finalize_verifier<U>(
         transcript: &mut impl Transcript,
