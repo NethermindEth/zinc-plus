@@ -497,7 +497,7 @@ where
 
     /// Multi-degree sumcheck verifier.
     ///
-    /// Mirror of [`prove_as_subprotocol`]: drives one or more families of
+    /// Mirror of [`Self::prove_as_subprotocol`]: drives one or more families of
     /// multi-degree sumchecks in lockstep, sharing one per-round challenge
     /// sampled in $[0, q^*)$ via `q_star_cfg` and lifted into each family's
     /// field. Verifies, for every family $f$ and every group $g$:

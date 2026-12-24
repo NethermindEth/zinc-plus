@@ -103,17 +103,18 @@ pub struct ProverProjectedCombined<
     projected_trace: RowMajorTrace<C::Element>,
     projected_scalars_fx: ProjectedScalars<U::Scalar, DynamicPolynomial<C::Element>>,
     /// Field configs for all constraint families, starting with randomly
-    /// sampled `field_cfg` (for $Q[X]$ constraints, always present) followed by
-    /// config for each $q_i$ for $F_{q_i}[X]$ constraints.
+    /// sampled `field_cfg` (for $Q\[X\]$ constraints, always present) followed
+    /// by config for each $q_i$ for $F_{q_i}\[X\]$ constraints.
     all_field_cfgs: Vec<C>,
     /// Index of $q^* := \min_i q_i$ in `all_field_cfgs`.
     q_star_idx: usize,
-    /// Per-prime $F_{q_i}[X]$ projections (one entry per prime in
+    /// Per-prime $F_{q_i}\[X\]$ projections (one entry per prime in
     /// `UairSignature::primes()`), pre-staged in step 2 so step 3's per-prime
-    /// ideal check can read them. Empty for UAIRs with $Q[X]$ only constraints.
+    /// ideal check can read them. Empty for UAIRs with $Q\[X\]$ only
+    /// constraints.
     ///
     /// TODO(perf): the row-major projection is duplicated -- once for the
-    ///   Q[X] family and once per prime here. A future optimization could
+    ///   Q\[X\] family and once per prime here. A future optimization could
     ///   emit all projections in one trace sweep.
     fq_staging: Vec<FqProjStaging<U, C::Element>>,
 }
@@ -134,16 +135,16 @@ pub struct ProverProjectedMleFirst<
     projected_trace: ColumnMajorTrace<C::Element>,
     projected_scalars_fx: ProjectedScalars<U::Scalar, DynamicPolynomial<C::Element>>,
     /// Field configs for all constraint families, starting with randomly
-    /// sampled `field_cfg` (for $Q[X]$ constraints, always present) followed by
-    /// config for each $q_i$ for $F_{q_i}[X]$ constraints.
+    /// sampled `field_cfg` (for $Q\[X\]$ constraints, always present) followed
+    /// by config for each $q_i$ for $F_{q_i}\[X\]$ constraints.
     all_field_cfgs: Vec<C>,
     /// Index of $q^* := \min_i q_i$ in `all_field_cfgs`.
     q_star_idx: usize,
-    /// Per-prime $F_{q_i}[X]$ projections, column-major layout
+    /// Per-prime $F_{q_i}\[X\]$ projections, column-major layout
     /// counterpart of [`ProverProjectedCombined::fq_staging`].
     ///
     /// TODO(perf): the column-major projection is duplicated -- once for the
-    ///   Q[X] family and once per prime here. A future optimization could
+    ///   Q\[X\] family and once per prime here. A future optimization could
     ///   emit all projections in one trace sweep.
     fq_staging: Vec<FqProjStaging<U, C::Element>>,
 }
@@ -175,8 +176,8 @@ pub struct ProverIdealChecked<
     base: ProverCommitted<'a, Zt, U, C, D, FD>,
     field_cfg: C,
     /// Field configs for all constraint families, starting with randomly
-    /// sampled `field_cfg` (for $Q[X]$ constraints, always present) followed by
-    /// config for each $q_i$ for $F_{q_i}[X]$ constraints.
+    /// sampled `field_cfg` (for $Q\[X\]$ constraints, always present) followed
+    /// by config for each $q_i$ for $F_{q_i}\[X\]$ constraints.
     all_field_cfgs: Vec<C>,
     /// Index of $q^* := \min_i q_i$ in `all_field_cfgs`.
     q_star_idx: usize,
@@ -193,9 +194,9 @@ pub struct ProverIdealChecked<
     /// Per-family IC evaluation points (full `Vec<Vec<C::Element>>` of size
     /// `n + 1`, sampled once at step 3 via `sample_shared_field_challenges`
     /// and lifted into each family's field). `[0]` is consumed by the
-    /// Q[X] CPR in step 5; `[i + 1]` will drive the per-prime CPR.
+    /// Q\[X\] CPR in step 5; `[i + 1]` will drive the per-prime CPR.
     ic_eval_points: Vec<Vec<C::Element>>,
-    /// Per-prime $F_{q_i}[X]$ ideal-check proofs, one per declared
+    /// Per-prime $F_{q_i}\[X\]$ ideal-check proofs, one per declared
     /// prime in `base.uair_signature.primes()`, in order.
     ic_proof_fq: Vec<IdealCheckProof<C::Element>>,
 }
@@ -213,7 +214,7 @@ pub struct ProverEvalProjected<
     base: ProverCommitted<'a, Zt, U, C, D, FD>,
     field_cfg: C,
     /// Per-family field configs, kept for the per-prime CPR/sumcheck/MP
-    /// chain in later phases. `[0]` = $Q[X]$ family.
+    /// chain in later phases. `[0]` = $Q\[X\]$ family.
     all_field_cfgs: Vec<C>,
     /// Index of $q^* := \min_i q_i$ in `all_field_cfgs`.
     q_star_idx: usize,
@@ -225,14 +226,14 @@ pub struct ProverEvalProjected<
     projected_trace_fq: Vec<ProjectedTrace<C::Element>>,
     ic_proof: IdealCheckProof<C::Element>,
     /// Per-family IC evaluation points (full $\text{n+1} \times \mu$
-    /// matrix). `[0]` feeds the Q[X] CPR; `[i + 1]` feeds the per-prime
+    /// matrix). `[0]` feeds the Q\[X\] CPR; `[i + 1]` feeds the per-prime
     /// CPRs in step 5.
     ic_eval_points: Vec<Vec<C::Element>>,
     ic_proof_fq: Vec<IdealCheckProof<C::Element>>,
 
     // New
     projected_trace_f: Vec<DenseMultilinearExtension<C::Element>>,
-    /// Q[X] family bit-op virtual MLEs, in `UairSignature::bit_op_specs()`
+    /// Q\[X\] family bit-op virtual MLEs, in `UairSignature::bit_op_specs()`
     /// order.
     bit_op_mles: Vec<DenseMultilinearExtension<C::Element>>,
     projected_scalars_f: ProjectedScalars<U::Scalar, C::Element>,
@@ -283,7 +284,7 @@ pub struct ProverSumchecked<
     /// the multipoint-eval inputs (and optionally append $\alpha'$-projected
     /// witness-bin MLEs as the Schwartz-Zippel bridge).
     projected_trace_f: Vec<DenseMultilinearExtension<C::Element>>,
-    /// Q[X] family bit-op virtual MLEs, carried to multipoint eval.
+    /// Q\[X\] family bit-op virtual MLEs, carried to multipoint eval.
     bit_op_mles: Vec<DenseMultilinearExtension<C::Element>>,
     /// Per-prime $\psi$-projected trace MLEs (one entry per declared
     /// prime). Threaded forward from step 4 by `step5_sumcheck` so that
@@ -405,8 +406,8 @@ pub struct ProverLifted<
     /// $\phi_{q''}$-projected claim. Tracked separately from
     /// `lifted_evals` because the $q''$-family is PCS-only (no
     /// per-family constraint check).
-    /// If no $F_q[X]$ constraints are present, this will be `None` to indicate
-    /// `q'' := q0` and this is identical to `lifted_evals`.
+    /// If no $F_q\[X\]$ constraints are present, this will be `None` to
+    /// indicate `q'' := q0` and this is identical to `lifted_evals`.
     lifted_evals_pp: Option<Vec<DynamicPolynomial<C::Element>>>,
     /// PCS-only prime cfg sampled at step 7 start.
     q_pp_cfg: C,
@@ -674,7 +675,7 @@ impl_with_type_bounds!(ProverProjectedCombined
     /// Step 3 (combined): Ideal check via `prove_combined` on the row-major
     /// trace. Works for both linear and non-linear constraints.
     ///
-    /// Also runs one per-prime $F_{q_i}[X]$ ideal check per
+    /// Also runs one per-prime $F_{q_i}\[X\]$ ideal check per
     /// declared prime in `UairSignature::primes()`, in order. The per-prime
     /// trace and scalars are projected deterministically with `q_i`'s
     /// `field_cfg`.
@@ -842,12 +843,12 @@ impl_with_type_bounds!(ProverProjectedMleFirst
 
 impl_with_type_bounds!(ProverIdealChecked
 {
-    /// Step 4: Evaluation projection ($\psi_a$: $F_q[X] \to F_q$).
+    /// Step 4: Evaluation projection ($\psi_a$: $F_q\[X\] \to F_q$).
     ///
     /// **Shared projecting element.**
     ///
     /// Sample one shared integer $a \in [0, q^*)$ once via [`shared_challenge::sample_shared_field_challenge`]
-    /// and lift it into each family's field. The $Q[X]$ family consumes
+    /// and lift it into each family's field. The $Q\[X\]$ family consumes
     /// `projecting_elements[0]`; per-prime families consume
     /// `projecting_elements[i + 1]`.
     ///
@@ -1225,7 +1226,7 @@ impl_with_type_bounds!(ProverSumchecked
     /// On the Q-family these carry the real bit-slice bridge claim; on the
     /// per-prime families they are **zero-padded** so all families share
     /// the same column layout (UAIR rule D6: binary witness columns live
-    /// only in Q[X], so per-prime families have no booleanity-bridge
+    /// only in Q\[X\], so per-prime families have no booleanity-bridge
     /// claim to make there). The shared layout lets a single $(n+1)$-family
     /// lockstep MP-eval produce a single shared $r_0$ across all families,
     /// which Phases H/I rely on for the lift-to-$Z$ + $q''$-anchored
@@ -1607,7 +1608,7 @@ impl_with_type_bounds!(ProverLifted
     /// step 7 (so that the $q''$-family lifted evals could be computed and
     /// sent there). Step 8 only samples the binary folding challenges
     /// under $q''$, then calls the PCS opens. Mirrored in
-    /// [`step7_pcs_verify`](crate::ZincPlusPiop::step7_pcs_verify).
+    /// [`step7_pcs_verify`](crate::verifier::VerifierLiftedEvalsChecked::step7_pcs_verify).
     pub fn step8_pcs_open<const CHECK_FOR_OVERFLOW: bool>(
         mut self,
     ) -> Result<ProverPcsOpened<'a, Zt, U, C, D, FD>, ProtocolError<C::Element>> {

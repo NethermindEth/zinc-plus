@@ -6,16 +6,16 @@ use crate::{
 use zinc_utils::{add, from_ref::FromRef};
 
 /// Per-family breakdown of constraint counts. Returned by
-/// [`count_constraints_split`].
+/// [`count_constraints`].
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct ConstraintCount {
     /// Number of constraints emitted via
     /// [`crate::ConstraintBuilder::assert_in_ideal`] or
-    /// [`crate::ConstraintBuilder::assert_zero`] (the $Q[X]$ family).
+    /// [`crate::ConstraintBuilder::assert_zero`] (the $Q\[X\]$ family).
     pub q: usize,
     /// Number of constraints emitted via
     /// [`crate::ConstraintBuilder::assert_in_fq_ideal`] (the
-    /// $F_{q_i}[X]$ family, aggregated for each prime).
+    /// $F_{q_i}\[X\]$ family, aggregated for each prime).
     pub fq: Vec<usize>,
 }
 
@@ -25,7 +25,7 @@ impl ConstraintCount {
     }
 
     /// Get the total number of polynomial constraints, summed across
-    /// the $Q[X]$ family and all $F_{q_i}[X]$ families.
+    /// the $Q\[X\]$ family and all $F_{q_i}\[X\]$ families.
     pub fn total(&self) -> usize {
         add!(self.q, self.fq.iter().sum())
     }

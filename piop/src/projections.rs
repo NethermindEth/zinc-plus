@@ -49,9 +49,9 @@ impl<From: Semiring, To: Clone> ProjectedScalars<From, To> {
     }
 }
 
-/// Project a multi-typed trace onto F[X], returning a row-indexed (transposed)
-/// matrix. Result: `trace[row][col]` where columns are ordered as binary_poly,
-/// arbitrary_poly, int.
+/// Project a multi-typed trace onto F\[X\], returning a row-indexed
+/// (transposed) matrix. Result: `trace[row][col]` where columns are ordered as
+/// binary_poly, arbitrary_poly, int.
 ///
 /// Use this for the combined polynomial approach.
 #[allow(clippy::arithmetic_side_effects)]
@@ -389,7 +389,7 @@ where
     }
 }
 
-/// Project scalars of a UAIR onto $F[X]$.
+/// Project scalars of a UAIR onto $F\[X\]$.
 pub fn project_scalars<C: SemiringConfig, U: Uair>(
     field_cfg: &C,
     project: impl Fn(&U::Scalar) -> DynamicPolynomial<C::Element>,
@@ -411,7 +411,7 @@ pub fn project_scalars<C: SemiringConfig, U: Uair>(
     ProjectedScalars { inner }
 }
 
-/// Project scalars of a UAIR along F[X] -> F.
+/// Project scalars of a UAIR along F\[X\] -> F.
 #[allow(clippy::arithmetic_side_effects, clippy::type_complexity)]
 pub fn project_scalars_to_field<R: Semiring, C: FieldConfig>(
     field_cfg: &C,

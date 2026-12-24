@@ -1,3 +1,6 @@
+//! Polynomial types and operations for the Zinc+ proof system: multilinear
+//! extensions, univariate polynomials, and evaluation utilities.
+
 pub mod mle;
 pub mod univariate;
 pub mod utils;

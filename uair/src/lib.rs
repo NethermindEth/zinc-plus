@@ -34,12 +34,12 @@ pub trait ConstraintBuilder {
     type Expr: SetElement;
     /// The type of ideals used by the constraint builder.
     type Ideal: Ideal;
-    /// Ideals living over $F_{q_i}[X]$ for the prime tuple declared by
+    /// Ideals living over $F_{q_i}\[X\]$ for the prime tuple declared by
     /// the surrounding [`UairSignature::primes`]. A single
     /// `ConstraintBuilder` shares one runtime type for all primes; the prime
     /// index is passed at the call site via
     /// [`ConstraintBuilder::assert_in_fq_ideal`]. Builders that don't care
-    /// about $F_q[X]$-constraints (counters, collectors, etc.) set
+    /// about $F_q\[X\]$-constraints (counters, collectors, etc.) set
     /// this to `ImpossibleIdeal`.
     type FqIdeal: Ideal;
 
@@ -52,7 +52,7 @@ pub trait ConstraintBuilder {
 
     /// Add a constraint saying that `expr`, after coefficient-wise reduction
     /// mod $q_{\text{prime\_index}}$ (the paper's $\phi_{q_i}$), belongs to
-    /// the $F_{q_i}[X]$-ideal `ideal`.
+    /// the $F_{q_i}\[X\]$-ideal `ideal`.
     ///
     /// `prime_idx` indexes into [`UairSignature::primes`] and must be a
     /// valid index for any UAIR that calls this method.
@@ -66,10 +66,10 @@ pub trait ConstraintBuilder {
     ///
     /// # Scope: projections of f_0 only
     ///
-    /// `expr` is built only from the $Q[X]$-typed `up`/`down` rows passed to
+    /// `expr` is built only from the $Q\[X\]$-typed `up`/`down` rows passed to
     /// [`Uair::constrain_general`] — i.e. the projection $\phi_{q_i}(\hat f_0)$
     /// of the single integer trace. There is no separate $\hat f_i$ witness
-    /// typed natively in $F_{q_i}[X]$; $\phi_{q_i}$ is applied by the PIOP
+    /// typed natively in $F_{q_i}\[X\]$; $\phi_{q_i}$ is applied by the PIOP
     /// layer at prove/verify time.
     fn assert_in_fq_ideal(&mut self, prime_idx: usize, expr: Self::Expr, ideal: &Self::FqIdeal);
 }
@@ -423,9 +423,9 @@ pub struct UairSignature<Prime: Semiring> {
     /// which table types.
     lookup_specs: Vec<LookupColumnSpec>,
     /// Prime powers `(q_1, ..., q_n)` declared by this UAIR.
-    /// $F_{q_i}[X]$-constraints emitted via
+    /// $F_{q_i}\[X\]$-constraints emitted via
     /// [`ConstraintBuilder::assert_in_fq_ideal`] reference these by index.
-    /// Empty for $Q[X]$-only UAIRs.
+    /// Empty for $Q\[X\]$-only UAIRs.
     primes: Vec<Prime>,
 }
 
@@ -495,14 +495,14 @@ impl<Prime: Semiring> UairSignature<Prime> {
     }
 
     /// Attach the prime-power tuple `(q_1, ..., q_n)` that
-    /// $F_{q_i}[X]$-constraints emitted by this UAIR live over.
+    /// $F_{q_i}\[X\]$-constraints emitted by this UAIR live over.
     pub fn with_primes(mut self, primes: Vec<Prime>) -> Self {
         self.primes = primes;
         self
     }
 
     /// Prime-power tuple `(q_1, ..., q_n)` declared by this UAIR. Empty for
-    /// UAIRs with $Q[X]$-only constraints.
+    /// UAIRs with $Q\[X\]$-only constraints.
     pub fn primes(&self) -> &[Prime] {
         &self.primes
     }
@@ -771,7 +771,7 @@ pub trait Uair: Clone {
     /// via the `FromRef` trait.
     type Ideal: Ideal;
 
-    /// The ideal type for $F_{q_i}[X]$-constraints emitted via
+    /// The ideal type for $F_{q_i}\[X\]$-constraints emitted via
     /// [`ConstraintBuilder::assert_in_fq_ideal`]. UAIRs that do not declare
     /// any primes should set this to [`ideal::ImpossibleIdeal`].
     type FqIdeal: Ideal;
@@ -817,11 +817,11 @@ pub trait Uair: Clone {
     /// - `mbs`: a closure that allows to multiply expressions by `R`. Same
     ///   rationale as for `from_ref`.
     /// - `ideal_from_ref`: a closure that turns a `Self::Ideal` into `B::Ideal`
-    ///   for the $Q[X]$-ideal-membership family.
+    ///   for the $Q\[X\]$-ideal-membership family.
     /// - `fq_ideal_from_ref`: a closure that turns a `Self::FqIdeal` into
-    ///   `B::FqIdeal` for the new $F_{q_i}[X]$-ideal-membership family emitted
-    ///   via [`ConstraintBuilder::assert_in_fq_ideal`]. UAIRs without
-    ///   $F_q[X]$-constraints can ignore this closure.
+    ///   `B::FqIdeal` for the new $F_{q_i}\[X\]$-ideal-membership family
+    ///   emitted via [`ConstraintBuilder::assert_in_fq_ideal`]. UAIRs without
+    ///   $F_q\[X\]$-constraints can ignore this closure.
     #[allow(clippy::too_many_arguments)]
     fn constrain_general<C, B, FromR, MulByScalar, IFromR, IFqFromR>(
         b: &mut B,

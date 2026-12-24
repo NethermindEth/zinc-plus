@@ -1,3 +1,6 @@
+//! Polynomial IOP components for the Zinc+ proof system: sumcheck,
+//! ideal checks, lookups, and multipoint evaluation.
+
 pub mod combined_poly_resolver;
 pub mod ideal_check;
 pub mod lookup;

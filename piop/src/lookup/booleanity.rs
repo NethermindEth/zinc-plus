@@ -11,11 +11,11 @@
 //!
 //! # Relation
 //!
-//! For each witness binary-poly column $u_j \in (F_q^{<D}[X])^n$ with
+//! For each witness binary-poly column $u_j \in (F_q^{<D}\[X\])^n$ with
 //! $n = 2^\mu$, decompose row-wise as
 //!
 //! $$
-//! {u_j}[b](X) = \sum_{i=0}^{D-1} v_{j,i,b} * X^i
+//! {u_j}\[b\](X) = \sum_{i=0}^{D-1} v_{j,i,b} * X^i
 //! $$
 //!
 //! The booleanity claim is:
@@ -200,7 +200,7 @@ where
     /// Build the booleanity sumcheck group, to be appended to the
     /// multi-degree sumcheck.
     ///
-    /// Installs a [`BooleanityRound1FastPath`] hook on the returned group:
+    /// Installs a `BooleanityRound1FastPath` hook on the returned group:
     /// the round-1 polynomial and the post-round-1 MLE fold are computed
     /// in closed form directly from the `BinaryPoly`-typed trace columns
     /// (no full-size `F`-valued bit-slice MLEs are ever materialized).

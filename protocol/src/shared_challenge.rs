@@ -1,7 +1,7 @@
 //! Shared-challenge sampling across constraint families.
 //!
-//! With multiple field families active (one Q[X] family over a sampled prime
-//! $q_0$, plus one F_q[X] family per declared prime $q_1, \ldots, q_n$),
+//! With multiple field families active (one Q\[X\] family over a sampled prime
+//! $q_0$, plus one F_q\[X\] family per declared prime $q_1, \ldots, q_n$),
 //! every protocol-level challenge is sampled **once** as an integer in
 //! $[0, q^*)$ — where $q^* := \min(q_0, q_1, \ldots, q_n)$ — and then
 //! projected into each family's field via the family's config. Because each
@@ -20,8 +20,8 @@ use zinc_transcript::traits::{ConstTranscribable, Transcript};
 /// Compute the index of $q^* := \min$ in `prime_cfgs` (the family whose
 /// modulus is smallest).
 ///
-/// `prime_cfgs[0]` is $q_0$ ($Q[X]$ family); `prime_cfgs[1..=n]` are $q_i$
-/// ($F_q[X]$ families).
+/// `prime_cfgs[0]` is $q_0$ ($Q\[X\]$ family); `prime_cfgs[1..=n]` are $q_i$
+/// ($F_q\[X\]$ families).
 ///
 /// # Panics
 /// Panics if `prime_cfgs` is empty.
@@ -46,7 +46,7 @@ where
 /// config. Since the integer is `< q^* <= q_i`, no per-family modular
 /// reduction occurs.
 ///
-/// Internally this samples a wide [`C::Integer`] from the transcript and
+/// Internally this samples a wide `C::Integer` from the transcript and
 /// reduces mod $q^*$ once. The reduction bias is negligible whenever
 /// $q^* \ll \text{C::Integer}$ size (the typical case: a $\sim 2^{60}$-ish
 /// prime versus a $\sim 2^{192}$-wide `C::Integer`).

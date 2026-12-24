@@ -1,3 +1,6 @@
+//! ZIP+ polynomial commitment scheme: Reed–Solomon codes, Merkle trees,
+//! and PCS opening/verification.
+
 pub mod code;
 pub mod merkle;
 pub mod pcs;
