@@ -30,7 +30,7 @@
 //!
 //! This corresponds to the T=2 case of Pi_{BMLE} in the paper. Following
 //! the paper, the prover sends only the polynomial-valued lifted evaluations
-//! (alpha'_j in F_q[X]); the scalar open_evals are derived by the verifier
+//! (alpha'_j in F_q\[X\]); the scalar open_evals are derived by the verifier
 //! via \psi_a rather than being sent as a separate proof element.
 
 #[cfg(feature = "parallel")]
@@ -72,7 +72,7 @@ use zinc_utils::cfg_into_iter;
 /// Wraps the inner [`MultiDegreeSumcheckProof`] driven by
 /// [`MultiDegreeSumcheck`]: each family contributes a single degree-2
 /// group, all families sharing one $r_0$ per round. The MLE evaluations
-/// at $r_0$ are provided externally via `lifted_evals` (in $F_q[X]$),
+/// at $r_0$ are provided externally via `lifted_evals` (in $F_q\[X\]$),
 /// from which the verifier derives the scalar `open_evals` via $\psi_a$.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Proof<F> {
@@ -443,7 +443,7 @@ where
 
     /// Multi-point evaluation protocol verifier (sumcheck phase, lockstep).
     ///
-    /// Mirror of [`prove_as_subprotocol`]: drives one or more families in
+    /// Mirror of [`Self::prove_as_subprotocol`]: drives one or more families in
     /// lockstep, sharing batching coefficients and per-round challenges
     /// in $[0, q^*)$ via `q_star_cfg`. Returns one [`Subclaim`] per family
     /// carrying $r_0$, $\gamma_j$, $\alpha_k$, `eq_at_r0`, `shifts_at_r0`,

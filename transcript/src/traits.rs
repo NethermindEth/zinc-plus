@@ -111,6 +111,9 @@ impl<T: ConstTranscribable> Transcribable for T {
 
 /// Should not be used directly — use [`delegate_transcribable!`] or
 /// [`delegate_const_transcribable!`] instead.
+///
+/// [`delegate_transcribable!`]: crate::delegate_transcribable!
+/// [`delegate_const_transcribable!`]: crate::delegate_const_transcribable!
 #[macro_export]
 macro_rules! delegate_gen_transcribable {
     ($wrapper:ident { $field:tt : $inner_ty:ty }) => {
@@ -174,8 +177,9 @@ macro_rules! delegate_gen_transcribable {
 }
 
 /// Delegates `Transcribable` to the single inner field of a newtype.
-/// Use this instead of [`delegate_const_transcribable!`] when the inner type
-/// only implements `Transcribable` (e.g. `BoxedUint`).
+/// Use this instead of
+/// [`delegate_const_transcribable!`](crate::delegate_const_transcribable!) when
+/// the inner type only implements `Transcribable` (e.g. `BoxedUint`).
 ///
 /// Supports non-generic and generic types with optional `where` clauses:
 /// ```ignore

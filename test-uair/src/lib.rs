@@ -1,3 +1,6 @@
+//! Test UAIR fixtures for the Zinc+ proof system: simple multiplications,
+//! linear constraints, binary decompositions, bit-ops, and affine virtuals.
+
 #![allow(clippy::arithmetic_side_effects)] // UAIRs should not care about overflows
 mod generate_trace;
 
@@ -1063,7 +1066,7 @@ where
     }
 }
 
-/// UAIR combining bit-op virtual columns with both Q[X] and F_q[X]
+/// UAIR combining bit-op virtual columns with both Q\[X\] and F_q\[X\]
 /// constraint families.
 ///
 /// The single bit-op virtual column is `ShR(w, 3)`. Both families constrain it
@@ -1147,8 +1150,8 @@ where
 /// expressions
 ///
 /// ```text
-/// (1_32 - e) + g - 2u_not in {0, 1}^{<32}[X]
-/// e + g - 2u_and in {0, 1}^{<32}[X].
+/// (1_32 - e) + g - 2u_not in {0, 1}^{<32}\[X\]
+/// e + g - 2u_and in {0, 1}^{<32}\[X\].
 /// ```
 #[derive(Clone, Debug)]
 pub struct TestUairAffineVirtual<R, P, const NUM_PUBLIC_BINARY: usize>(PhantomData<(R, P)>);
@@ -1257,16 +1260,16 @@ where
     }
 }
 
-/// A UAIR exercising the Flavor-1 $F_{q}[X]$-constraint surface
+/// A UAIR exercising the Flavor-1 $F_{q}\[X\]$-constraint surface
 /// for **multiple large primes**.
 ///
-/// Single arbitrary-poly witness column `a`. Two $F_{q_i}[X]$-
+/// Single arbitrary-poly witness column `a`. Two $F_{q_i}\[X\]$-
 /// constraints, one per declared prime $q_i$:
 ///
 /// $$
-///   \phi_{q_0}(a) \in (X - 0) \quad \text{in } F_{q_0}[X],
+///   \phi_{q_0}(a) \in (X - 0) \quad \text{in } F_{q_0}\[X\],
 ///   \qquad
-///   \phi_{q_1}(a) \in (X - 0) \quad \text{in } F_{q_1}[X],
+///   \phi_{q_1}(a) \in (X - 0) \quad \text{in } F_{q_1}\[X\],
 /// $$
 ///
 /// i.e. the constant term of `a` is zero modulo each of $q_0$ and $q_1$.
@@ -1274,7 +1277,7 @@ where
 /// integer zero, so both constraints hold simultaneously regardless of the
 /// chosen primes.
 ///
-/// Used to exercise the per-prime $F_{q_i}[X]$ ideal-check family
+/// Used to exercise the per-prime $F_{q_i}\[X\]$ ideal-check family
 /// of the Zinc$+$ protocol end-to-end with multiple primes, including the
 /// lockstep multi-family sumcheck/MP-eval driver.
 #[derive(Clone, Debug)]

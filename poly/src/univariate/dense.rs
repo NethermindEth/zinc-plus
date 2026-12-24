@@ -32,8 +32,10 @@ use zinc_utils::{
     rem,
 };
 
-/// Configuration of the polynomial semiring $S[X]$ over the (semi)ring
-/// configured by `S`, with [`DynamicPolynomial`] as its element.
+/// Configuration of the polynomial semiring $S\[X\]$ over the (semi)ring
+/// configured by `S`, with
+/// [`DynamicPolynomial`](crate::univariate::dynamic::DynamicPolynomial) as its
+/// element.
 ///
 /// Implements exactly the layer its coefficients provide: [`SemiringConfig`]
 /// over a semiring, additionally [`RingConfig`] over a ring. The polynomial

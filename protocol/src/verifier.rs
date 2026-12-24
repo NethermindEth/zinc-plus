@@ -75,7 +75,7 @@ pub struct VerifierTranscriptReconstructed<
     /// $i = 1, \ldots, n$. Length = `1 + n_fq`.
     proof_witness_lifted_evals: Vec<Vec<DynamicPolynomial<Zt::Fmod>>>,
     /// Witness-only lifted MLE evals for $q''$ prime.
-    /// `None` when there's no $F_q[X]$ constraints, in which case we assume
+    /// `None` when there's no $F_q\[X\]$ constraints, in which case we assume
     /// $q'' := q_0$ and thus `proof_witness_lifted_evals[0]` is used for
     /// PCS verification.
     proof_witness_lifted_evals_pp: Option<Vec<DynamicPolynomial<Zt::Fmod>>>,
@@ -138,16 +138,16 @@ pub struct VerifierIdealChecked<
 > {
     base: VerifierBase<'a, Zt, D, FD>,
     field_cfg: C,
-    /// Per-family field configs (`[0]` = $Q[X]$, `[i >= 1]` =
-    /// $F_{q_{i-1}}[X]$), kept for the next step's shared $\psi$
+    /// Per-family field configs (`[0]` = $Q\[X\]$, `[i >= 1]` =
+    /// $F_{q_{i-1}}\[X\]$), kept for the next step's shared $\psi$
     /// projecting element.
     all_field_cfgs: Vec<C>,
     /// Index of $q^*$ in `all_field_cfgs`, computed once in step 2 and
     /// threaded forward so step 3 can recover `q_star_cfg` by indexing.
     q_star_idx: usize,
-    /// Per-family IC subclaims (length `n + 1`). `[0]` is the Q[X]
-    /// family's subclaim; `[i + 1]` is the per-prime $F_{q_i}[X]$
-    /// subclaim. Previously only the Q[X] subclaim was kept; the per-prime
+    /// Per-family IC subclaims (length `n + 1`). `[0]` is the Q\[X\]
+    /// family's subclaim; `[i + 1]` is the per-prime $F_{q_i}\[X\]$
+    /// subclaim. Previously only the Q\[X\] subclaim was kept; the per-prime
     /// subclaims were squeezed and discarded. They are now retained so
     /// step 4 (CPR verify) can drive a per-prime `prepare_verifier` call
     /// for each fq family.
@@ -189,20 +189,20 @@ pub struct VerifierEvalProjected<
 > {
     base: VerifierBase<'a, Zt, D, FD>,
     field_cfg: C,
-    /// Per-family field configs (`[0]` = $Q[X]$, `[i >= 1]` =
-    /// $F_{q_{i-1}}[X]$), kept for later per-prime CPR/MP/PCS steps.
+    /// Per-family field configs (`[0]` = $Q\[X\]$, `[i >= 1]` =
+    /// $F_{q_{i-1}}\[X\]$), kept for later per-prime CPR/MP/PCS steps.
     all_field_cfgs: Vec<C>,
     /// Index of $q^*$ in `all_field_cfgs`, kept for later steps that need
     /// to re-sample shared challenges in $[0, q^*)$.
     q_star_idx: usize,
-    /// Per-family IC subclaims (length `n + 1`). `[0]` feeds the Q[X] CPR
+    /// Per-family IC subclaims (length `n + 1`). `[0]` feeds the Q\[X\] CPR
     /// `prepare_verifier`; `[i + 1]` will feed each per-prime CPR
     /// `prepare_verifier` in step 4.
     ic_subclaims: Vec<ideal_check::VerifierSubclaim<C::Element>>,
     /// Per-family $\psi$-projecting elements: integer sampled mod $q^*$
     /// and projected onto each of `all_field_cfgs`.
     projecting_elements: Vec<C::Element>,
-    /// Q[X] family's $\psi$-projected scalars.
+    /// Q\[X\] family's $\psi$-projected scalars.
     projected_scalars_f: ProjectedScalars<U::Scalar, C::Element>,
     /// Per-prime $\psi$-projected scalars (one per declared prime). Built
     /// in step 3 from each family's `projecting_elements[i + 1]` and the
@@ -666,7 +666,7 @@ where
     /// `family_idx` order.
     ///
     /// `project_fq_ideal` is only invoked when the UAIR declares at least
-    /// one prime; UAIRs with $Q[X]$ only constraints can pass
+    /// one prime; UAIRs with $Q\[X\]$ only constraints can pass
     /// `|_, _| unreachable!()`.
     #[allow(clippy::type_complexity)]
     pub fn step2_ideal_check(
@@ -791,7 +791,7 @@ where
     /// **Shared projecting element.**
     ///
     /// Mirrors the prover: sample a shared integer $a \in [0, q^*)$ and lift it
-    /// into each family's field. The $Q[X]$ family consumes
+    /// into each family's field. The $Q\[X\]$ family consumes
     /// `projecting_elements[0]`; per-prime families consume
     /// `projecting_elements[i + 1]`.
     ///
@@ -1330,7 +1330,7 @@ where
 {
     /// Step 6: Per-family lifted-eval consistency check.
     ///
-    /// **When $F_q[X]$ constraints are present:**
+    /// **When $F_q\[X\]$ constraints are present:**
     ///
     /// 1. **Sample $q''$** (mirror of prover step 7 start).
     /// 2. For each family $i \in \{0, ..., n\}$ (Q + declared primes):
@@ -1349,7 +1349,7 @@ where
     ///    family's coefficients into the FS transcript in the same order as the
     ///    prover.
     ///
-    /// **When only $Q[X]$ constraints are present:**
+    /// **When only $Q\[X\]$ constraints are present:**
     ///
     /// We alias $q'' := q_0$ and $r^* := r_0$ instead of sampling $q''$
     /// randomly. The rest proceeds as described above, but we use
@@ -1654,7 +1654,7 @@ where
     /// Per-poly claims for `verify_with_alphas` are computed directly from
     /// `lifted_evals_pp[witness_range]` — no per-coefficient $\phi_{q''}$
     /// lift is needed because the prover already sent each $\bar
-    /// u_j^{(q'')} \in F_{q''}[X]$.
+    /// u_j^{(q'')} \in F_{q''}\[X\]$.
     pub fn step7_pcs_verify<U: Uair, const CHECK_FOR_OVERFLOW: bool>(
         mut self,
     ) -> Result<VerifierPcsVerified<IdealOverF>, ProtocolError<C::Element>> {

@@ -1,3 +1,6 @@
+//! Primality testing traits and implementations (e.g. Miller–Rabin) for
+//! cryptographic-size integers.
+
 use crypto_bigint::Odd;
 use crypto_primitives::{Wrapper, crypto_bigint_uint::Uint};
 use std::fmt::Debug;

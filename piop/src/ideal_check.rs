@@ -45,17 +45,17 @@ impl<U: Uair> IdealCheckProtocol<U> {
     ///
     /// Routes each constraint through the most efficient evaluation path:
     /// - Linear constraints with non-zero ideals are batched through
-    ///   [`evaluate_combined_polynomials`], which evaluates trace column MLEs
-    ///   at the challenge point and then applies the constraints to the
-    ///   evaluated values.
+    ///   `evaluate_combined_polynomials`, which evaluates trace column MLEs at
+    ///   the challenge point and then applies the constraints to the evaluated
+    ///   values.
     /// - Non-linear constraints with non-zero ideals fall back to the row-major
-    ///   [`evaluate_for_constraints`] path; the trace is transposed on demand
-    ///   via [`column_major_to_row_major`].
+    ///   `evaluate_for_constraints` path; the trace is transposed on demand via
+    ///   [`column_major_to_row_major`].
     /// - Constraints with zero ideals are short-circuited to zero (their
     ///   combined polynomial value is zero by construction for an honest
     ///   prover).
     ///
-    /// For $F_{q_i}[X]$ constraints, `trace_matrix` and `projected_scalars`
+    /// For $F_{q_i}\[X\]$ constraints, `trace_matrix` and `projected_scalars`
     /// must already be projected mod $q_i$.
     ///
     /// # Parameters
@@ -64,11 +64,11 @@ impl<U: Uair> IdealCheckProtocol<U> {
     ///   `DynamicPolynomialF<F>`, column-indexed: `trace_matrix[col][row]`.
     /// - `projected_scalars`: UAIR scalars projected to
     ///   `DynamicPolynomialF<F>`.
-    /// - `family_idx`: which constraint family to prove. `0` -> $Q[X]$; `i >=
-    ///   1` -> $F_{q_{i-1}}[X]$ (i.e. UAIR-level `prime_idx = i - 1`).
+    /// - `family_idx`: which constraint family to prove. `0` -> $Q\[X\]$; `i >=
+    ///   1` -> $F_{q_{i-1}}\[X\]$ (i.e. UAIR-level `prime_idx = i - 1`).
     /// - `num_constraints`: number of constraints this UAIR encodes.
     /// - `evaluation_point`: pre-sampled MLE evaluation point, shared for all
-    ///   families of constraints ($Q[X]$ and $F_q[X]$).
+    ///   families of constraints ($Q\[X\]$ and $F_q\[X\]$).
     /// - `field_cfg`: random field configuration sampled on the previous steps
     ///   of the overall protocol.
     #[allow(clippy::type_complexity, clippy::arithmetic_side_effects)]
@@ -182,7 +182,7 @@ impl<U: Uair> IdealCheckProtocol<U> {
     /// Uses row-indexed (transposed) trace for efficient row-by-row
     /// combined polynomial construction.
     ///
-    /// For $F_{q_i}[X]$ constraints, `trace_matrix` and `projected_scalars`
+    /// For $F_{q_i}\[X\]$ constraints, `trace_matrix` and `projected_scalars`
     /// must already be projected mod $q_i$.
     ///
     /// # Parameters
@@ -191,11 +191,11 @@ impl<U: Uair> IdealCheckProtocol<U> {
     ///   `DynamicPolynomialF<F>`, row-indexed: `trace_matrix[row][col]`.
     /// - `projected_scalars`: UAIR scalars projected to
     ///   `DynamicPolynomialF<F>`.
-    /// - `family_idx`: which constraint family to prove. `0` -> $Q[X]$; `i >=
-    ///   1` -> $F_{q_{i-1}}[X]$.
+    /// - `family_idx`: which constraint family to prove. `0` -> $Q\[X\]$; `i >=
+    ///   1` -> $F_{q_{i-1}}\[X\]$.
     /// - `num_constraints`: number of constraints this UAIR encodes.
     /// - `evaluation_point`: pre-sampled MLE evaluation point, shared for all
-    ///   families of constraints ($Q[X]$ and $F_q[X]$).
+    ///   families of constraints ($Q\[X\]$ and $F_q\[X\]$).
     /// - `field_cfg`: random field configuration sampled on the previous steps
     ///   of the overall protocol.
     #[allow(clippy::type_complexity)]
@@ -269,8 +269,8 @@ impl<U: Uair> IdealCheckProtocol<U> {
     /// # Parameters
     /// - `transcript`: the Fiat-Shamir transcript.
     /// - `proof`: a purported proof produced by the prover.
-    /// - `family_idx`: which constraint family to verify. `0` -> $Q[X]$; `i >=
-    ///   1` -> $F_{q_{i-1}}[X]$.
+    /// - `family_idx`: which constraint family to verify. `0` -> $Q\[X\]$; `i`
+    ///   `>= 1` -> $F_{q_{i-1}}\[X\]$.
     /// - `num_constraints`: the number of constraints the UAIR `U` encodes.
     /// - `evaluation_point`: pre-sampled MLE evaluation point matching the one
     ///   used by the prover. The caller is responsible for ensuring transcript
